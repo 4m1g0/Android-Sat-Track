@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+.idea/
+__pycache__/
+node_modules/
+# fetched by tools/fetch_globe.sh
+app/src/main/assets/globe/lib/

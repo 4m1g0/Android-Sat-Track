@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Android-sat</string>
+    <string name="tab_globe">Globe</string>
+    <string name="tab_passes">Passes</string>
+    <string name="tab_sky">Sky</string>
+    <string name="tab_satellites">Satellites</string>
+    <string name="tab_more">More</string>
+</resources>

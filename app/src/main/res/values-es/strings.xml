@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_globe">Globo</string>
+    <string name="tab_passes">Pasadas</string>
+    <string name="tab_sky">Cielo</string>
+    <string name="tab_satellites">Satélites</string>
+    <string name="tab_more">Más</string>
+</resources>
