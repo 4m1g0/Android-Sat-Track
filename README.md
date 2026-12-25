@@ -3,6 +3,8 @@
 Satellite tracker for Android with a 3D globe, in the spirit of Gpredict, for people who listen to and operate satellites. Kotlin and Compose; the globe is CesiumJS in a WebView. English and
 Spanish. Sister of web-sat, the version for the computer.
 
+![A pass of the ISS over Madrid: on the globe, and its page with the polar plot](docs/img/iss-pass.png)
+
 | Screen | What it has |
 |---|---|
 | Globe | 3D, 2D and 2.5D; orbits, ground tracks, footprints, day and night; cameras (free, follow, from the station, sky); offline map or imagery of NASA, Esri, OpenStreetMap and CARTO; any time at any speed, also backwards |

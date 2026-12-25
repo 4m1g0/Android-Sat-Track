@@ -10,11 +10,15 @@ import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import org.androidsat.app.data.Catalog
+import org.androidsat.app.data.Clock
+import org.androidsat.app.data.PassStore
 import org.androidsat.app.data.Prefs
+import org.androidsat.app.data.PrefsData
 import org.androidsat.app.data.Selection
 import org.androidsat.app.data.Tinygs
 import org.androidsat.app.data.View
 import org.androidsat.app.ui.declination
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -53,7 +57,8 @@ class PhoneTest {
     private fun waitFor(what: String, ms: Long = 8000, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + ms
         while (!condition()) {
-            assertTrue("timeout: $what", System.currentTimeMillis() < end)
+            if (System.currentTimeMillis() >= end) throw AssertionError("timeout: $what; on the screen: " +
+                nodes().mapNotNull { n -> (n.text ?: n.contentDescription)?.let { "$it${if (n.isClickable) "*" else ""}" } })
             Thread.sleep(200)
         }
     }
@@ -62,12 +67,20 @@ class PhoneTest {
         if (node == null) emptyList() else listOf(node.apply { refresh() }) +      // the tree is cached, with old texts
             (0 until node.childCount).flatMap { i -> node.getChild(i)?.let { nodes(it) }.orEmpty() }
 
+    /** What has to be pressed for each node that is [wanted]. Not with node.parent, which sometimes gives an old one. */
+    private fun pressable(node: AccessibilityNodeInfo? = instrumentation.uiAutomation.rootInActiveWindow, above: AccessibilityNodeInfo? = null,
+                          wanted: (AccessibilityNodeInfo) -> Boolean): List<AccessibilityNodeInfo> {
+        if (node == null) return emptyList()
+        node.refresh()
+        val button = if (node.isClickable) node else above
+        return listOfNotNull(button.takeIf { wanted(node) }) + (0 until node.childCount).flatMap { pressable(node.getChild(it) ?: return@flatMap emptyList(), button, wanted) }
+    }
+
     private fun AccessibilityNodeInfo.says(label: String) = text?.toString() == label || contentDescription?.toString() == label
 
     private fun press(id: Int, last: Boolean = false) {
         val label = text(id)
-        fun target() = nodes().filter { it.says(label) }.mapNotNull { n -> generateSequence(n) { it.parent }.firstOrNull { it.isClickable } }
-            .let { if (last) it.lastOrNull() else it.firstOrNull() }
+        fun target() = pressable { it.says(label) }.let { if (last) it.lastOrNull() else it.firstOrNull() }
         waitFor(label) { target() != null }
         assertTrue("press $label", target()!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         Thread.sleep(700)
@@ -92,6 +105,21 @@ class PhoneTest {
         tab(R.string.tab_globe); shot("globe", 3000)
     }
 
+    /** The pictures of the README: the ISS over the station that comes by default (not that of the user), and the page of that pass. */
+    @Test fun picturesOfTheReadme() {
+        Prefs.update { it.copy(stations = PrefsData().stations, station = 0, stationChosen = true, followGps = false, secondStation = null,
+            utc = true, imagery = "offline", lighting = true, labels = true, view = View.Source("stations")) }
+        val now = System.currentTimeMillis()
+        val pass = runBlocking { PassStore.of(25544, now, now + 5 * 86_400_000L) }.maxBy { it.maxEl }
+        Selection.focus(25544, pass.aosMs..pass.losMs)
+        Clock.set(pass.tcaMs - 60_000, 1.0)
+        shot("readme_globe", 12_000)
+        context.startActivity(Intent(context, MainActivity::class.java).setAction(PassAlarms.ACTION_SHOW_PASS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(PassAlarms.EXTRA_NORAD_ID, 25544).putExtra(PassAlarms.EXTRA_TCA_MS, pass.tcaMs))
+        shot("readme_pass", 5000)
+        Clock.live()
+    }
+
     /** The three links of a satellite that TinyGS receives. */
     @Test fun links() {
         waitFor("list of TinyGS", 30_000) { Tinygs.flow.value.isNotEmpty() }
@@ -102,8 +130,7 @@ class PhoneTest {
         val field = nodes().first { it.isEditable }
         field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,
             android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "101140") })
-        fun row() = nodes().filter { !it.isEditable && it.text?.toString() == name }
-            .mapNotNull { n -> generateSequence(n) { it.parent }.firstOrNull { it.isClickable } }.firstOrNull()
+        fun row() = pressable { !it.isEditable && it.text?.toString() == name }.firstOrNull()
         waitFor(name) { row() != null }
         row()!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         Thread.sleep(2000)
