@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -117,6 +118,7 @@ fun PassScreen(nav: Nav, noradId: Int, tcaMs: Long) {
             title = { Text(sat?.name ?: noradId.toString(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.passes_back)) } },
             actions = {
+                HelpButton()
                 IconButton({ Prefs.update { it.copy(favourites = if (favourite) it.favourites - noradId else it.favourites + noradId) } }) {
                     Icon(if (favourite) Icons.Filled.Star else Icons.Outlined.StarOutline, stringResource(R.string.passes_favourite),
                         tint = if (favourite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -163,6 +165,9 @@ private fun PassDetails(nav: Nav, sat: Satellite, station: Station, details: Det
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(dayTime(pass.aosMs), style = MaterialTheme.typography.titleSmall)
                     CountdownTitle(pass)
+                    Text(passWords(pass), color = elevationColor(pass.maxEl), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.next_look, hm(pass.aosMs), direction(pass.aosAz), hm(pass.losMs), direction(pass.losAz)),
+                        style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 }
                 IconButton({ details.nextTca?.let(onPass) }, enabled = details.nextTca != null) {
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.passes_next_pass))
@@ -183,7 +188,9 @@ private fun PassDetails(nav: Nav, sat: Satellite, station: Station, details: Det
                 val tcaPoint = details.track.minByOrNull { abs(it.tMs - pass.tcaMs) }
                 Cells(stringResource(R.string.passes_time), stringResource(R.string.passes_azimuth), stringResource(R.string.passes_elevation),
                     stringResource(R.string.passes_range), "")
-                for ((name, p) in listOf("AOS" to details.track.firstOrNull(), "TCA" to tcaPoint, "LOS" to details.track.lastOrNull())) {
+                for ((name, p) in listOf(
+                    stringResource(R.string.passes_rises) to details.track.firstOrNull(), stringResource(R.string.passes_highest) to tcaPoint,
+                    stringResource(R.string.passes_sets) to details.track.lastOrNull())) {
                     if (p != null) Cells(hms(p.tMs), azimuth(p.look), degrees(p.look.el), km(p.look.range), name)
                 }
             }
@@ -195,7 +202,7 @@ private fun PassDetails(nav: Nav, sat: Satellite, station: Station, details: Det
                 val sunlit = details.track.count { it.sunlit } * 100 / details.track.size.coerceAtLeast(1)
                 Fact(stringResource(R.string.passes_sunlit),
                     "$sunlit %" + if (pass.visible) " · " + stringResource(R.string.passes_visible) else "")
-                Fact(stringResource(R.string.passes_age), stringResource(R.string.passes_days, pass.elementsAgeDays), ageColor(pass.elementsAgeDays))
+                Text(dataAge(pass.elementsAgeDays), color = ageColor(pass.elementsAgeDays))
                 details.second?.let { other ->
                     val windows = details.mutual.joinToString("\n") { "${hms(it.first)} – ${hms(it.last)} (${duration(it.last - it.first)})" }
                     Fact(stringResource(R.string.passes_mutual, other.name), windows.ifEmpty { stringResource(R.string.passes_mutual_none) })
@@ -205,18 +212,36 @@ private fun PassDetails(nav: Nav, sat: Satellite, station: Station, details: Det
         item {
             Column(wide) {
                 FrequencyChoice(transmitters, transmitter, typed, { chosen = it }) { typed = it }
+                if (downlink != null) Text(stringResource(R.string.passes_doppler_hint), Modifier.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PassCharts(details.track, downlink, color, Modifier.fillMaxWidth())
             }
         }
         item {
-            FlowRow(wide, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton({ nav.showInGlobe(sat.id, pass) }) { Text(stringResource(R.string.passes_globe)) }
-                FilledTonalButton({ nav.control(sat.id) }) { Text(stringResource(R.string.passes_control)) }
-                OutlinedButton({ shareText(context, Export.passText(pass, station, zone().id)) }) { Text(stringResource(R.string.passes_share_text)) }
-                val file = "${sat.name} ${pass.aosMs / 1000}"
-                OutlinedButton({ shareFile(context, "$file.csv", "text/csv", Export.passCsv(details.table, downlink, uplink)) }) { Text("CSV") }
-                OutlinedButton({ shareFile(context, "$file.ics", "text/calendar", Export.ics(listOf(pass), station)) }) { Text("iCalendar") }
-                OutlinedButton({ addToCalendar(context, pass, station) }) { Text(stringResource(R.string.passes_calendar)) }
+            Column(wide, Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.passes_do), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilledTonalButton({ nav.showInGlobe(sat.id, pass) }) { Text(stringResource(R.string.passes_globe)) }
+                    FilledTonalButton({ addToCalendar(context, pass, station) }) { Text(stringResource(R.string.passes_calendar)) }
+                    if (hasStationHardware()) FilledTonalButton({ nav.control(sat.id) }) { Text(stringResource(R.string.passes_control)) }
+                    OutlinedButton({ shareText(context, Export.passText(pass, station, zone().id)) }) { Text(stringResource(R.string.passes_share_text)) }
+                    var more by remember { mutableStateOf(false) }
+                    Box {
+                        TextButton({ more = true }) { Text(stringResource(R.string.passes_more)) }
+                        val file = "${sat.name} ${pass.aosMs / 1000}"
+                        DropdownMenu(more, { more = false }) {
+                            if (!hasStationHardware()) DropdownMenuItem({ Text(stringResource(R.string.passes_control)) }, { more = false; nav.control(sat.id) })
+                            DropdownMenuItem({ Text(stringResource(R.string.passes_share_csv)) }, {
+                                more = false
+                                shareFile(context, "$file.csv", "text/csv", Export.passCsv(details.table, downlink, uplink))
+                            })
+                            DropdownMenuItem({ Text(stringResource(R.string.passes_share_ics)) }, {
+                                more = false
+                                shareFile(context, "$file.ics", "text/calendar", Export.ics(listOf(pass), station))
+                            })
+                        }
+                    }
+                }
             }
         }
         item {

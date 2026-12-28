@@ -70,9 +70,9 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.coroutines.resume
 
-private val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+internal val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
-private fun permitted(context: Context) = permissions.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+internal fun permitted(context: Context) = permissions.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
 /** Call when the application opens: with followGps, the first station takes the position of the phone. Never asks for the permission. */
 fun refreshGps(context: Context) {
@@ -89,7 +89,7 @@ fun refreshGps(context: Context) {
 
 private fun Station.at(l: Location) = copy(lat = l.latitude, lon = l.longitude, altM = if (l.hasAltitude()) l.altitude else altM)
 
-private fun providers(context: Context): List<String> {
+internal fun providers(context: Context): List<String> {
     val manager = context.getSystemService(LocationManager::class.java)
     val wanted = listOfNotNull(
         if (Build.VERSION.SDK_INT >= 31) LocationManager.FUSED_PROVIDER else null, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
@@ -97,7 +97,7 @@ private fun providers(context: Context): List<String> {
 }
 
 /** The position now, without Google Play services: asks every provider and keeps the most accurate of what arrives in 30 s. */
-private suspend fun locate(context: Context): Location? = coroutineScope {
+internal suspend fun locate(context: Context): Location? = coroutineScope {
     val results = Channel<Location?>(Channel.UNLIMITED)
     val requests = providers(context).map { launch { results.send(current(context, it)) } }
     var best: Location? = null
@@ -208,7 +208,7 @@ private fun choose(index: Int) = Prefs.update {
     it.copy(station = index, stationChosen = true, secondStation = it.secondStation.takeIf { second -> second != index })
 }
 
-private fun save(index: Int, station: Station) = Prefs.update {
+internal fun save(index: Int, station: Station) = Prefs.update {
     val stations = if (index < it.stations.size) it.stations.mapIndexed { i, old -> if (i == index) station else old } else it.stations + station
     // A new station becomes the active one; editing the one that follows the GPS by hand ends the following.
     val old = it.stations.getOrNull(index)
@@ -245,13 +245,13 @@ private fun FollowGps(checked: Boolean) {
 }
 
 @Composable
-private fun StationDialog(station: Station?, onDismiss: () -> Unit, onSave: (Station) -> Unit) {
+internal fun StationDialog(station: Station?, onDismiss: () -> Unit, blank: Boolean = false, onSave: (Station) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val number = { v: Double -> "%.6f".format(Locale.ROOT, v) }
     var name by remember { mutableStateOf(station?.name.orEmpty()) }
-    var lat by remember { mutableStateOf(station?.let { number(it.lat) }.orEmpty()) }
-    var lon by remember { mutableStateOf(station?.let { number(it.lon) }.orEmpty()) }
+    var lat by remember { mutableStateOf(station?.takeIf { !blank }?.let { number(it.lat) }.orEmpty()) }
+    var lon by remember { mutableStateOf(station?.takeIf { !blank }?.let { number(it.lon) }.orEmpty()) }
     var alt by remember { mutableStateOf(station?.let { "%.0f".format(Locale.ROOT, it.altM) } ?: "0") }
     var locator by remember { mutableStateOf("") }
     var byLocator by remember { mutableStateOf(false) }
@@ -286,7 +286,7 @@ private fun StationDialog(station: Station?, onDismiss: () -> Unit, onSave: (Sta
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (station == null) R.string.station_add else R.string.station_edit)) },
+        title = { Text(stringResource(if (station == null || blank) R.string.station_add else R.string.station_edit)) },
         confirmButton = {
             TextButton(
                 { onSave(Station(name.trim(), position!!.first, position.second, altitude!!)) },

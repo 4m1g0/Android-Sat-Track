@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -84,6 +85,11 @@ fun SkyScreen(nav: Nav) {
     val sky = rememberSky(catalog.shown, station, prefs.mask)
     val target = rememberTarget(selectedSat, station, prefs.mask)
     if (point) KeepScreenOn(true)
+    LaunchedEffect(SkyRequest.point) {
+        if (!SkyRequest.point) return@LaunchedEffect
+        point = true
+        SkyRequest.point = false
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -120,7 +126,10 @@ fun SkyScreen(nav: Nav) {
                     sky.total > MAX_MARKS -> stringResource(R.string.station_sky_truncated, MAX_MARKS, sky.total)
                     else -> stringResource(R.string.station_sky_count, sky.total)
                 }
-                Text(text, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(text, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                    HelpButton()
+                }
             }
             items(sky.above, key = { it.id }) { Row(nav, it, it.id == selected) }
         }
@@ -201,8 +210,8 @@ private fun Row(nav: Nav, sat: Above, selected: Boolean) {
                 " · $motion · $los")
         },
         leadingContent = { Text("%.0f°".format(sat.look.el), style = MaterialTheme.typography.titleLarge, color = elevationColor(sat.look.el)) },
-        trailingContent = {
-            IconButton({ nav.control(sat.id) }) { Icon(Icons.Outlined.Tune, stringResource(R.string.station_control_title)) }
+        trailingContent = if (!hasStationHardware()) null else {
+            { IconButton({ nav.control(sat.id) }) { Icon(Icons.Outlined.Tune, stringResource(R.string.station_control_title)) } }
         },
         colors = if (!selected) ListItemDefaults.colors()
         else ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -268,6 +277,7 @@ private fun Pointing(target: Target?, reading: CompassReading?, station: Station
             stringResource(R.string.station_point_satellite, target.look.az.roundToInt() % 360, target.look.el.roundToInt()),
             style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary,
         )
+        Text(stringResource(R.string.point_how), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         CompassState(reading)
     }
 }

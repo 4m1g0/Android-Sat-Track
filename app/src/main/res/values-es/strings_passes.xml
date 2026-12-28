@@ -12,7 +12,7 @@
     <string name="passes_no_station">Pases sobre %1$s. Toca para configurar tu estación.</string>
     <string name="passes_truncated">Demasiados satélites: solo se calculan los primeros %1$d.</string>
     <string name="passes_stale">Hay horas a más de %1$d días de la época de los elementos: la predicción no es fiable.</string>
-    <string name="passes_stale_one">Elementos antiguos</string>
+    <string name="passes_stale_one">Datos de órbita antiguos</string>
     <string name="passes_no_satellites">No hay satélites en esta vista.</string>
     <string name="passes_sources">Fuentes</string>
     <string name="passes_computing">Calculando pases…</string>
@@ -25,10 +25,10 @@
     <string name="passes_overlap">Coincide con otro pase</string>
     <string name="passes_continuous">Siempre sobre el horizonte</string>
     <string name="passes_in">en %1$s</string>
-    <string name="passes_los_in">LOS en %1$s</string>
+    <string name="passes_los_in">se pone en %1$s</string>
     <string name="passes_ended">acabó hace %1$s</string>
-    <string name="passes_min_elevation">Elevación máxima mínima: %1$d°</string>
-    <string name="passes_mask">Máscara de horizonte: %1$d°</string>
+    <string name="passes_min_elevation">Ocultar pases que no superen %1$d°</string>
+    <string name="passes_mask">Contar el pase desde %1$d° sobre el horizonte</string>
     <string name="passes_only_visible">Solo visibles a simple vista</string>
     <string name="passes_only_favourites">Solo favoritos</string>
     <string name="passes_only_downlink">Solo con bajada conocida</string>
@@ -43,10 +43,10 @@
     <string name="passes_previous_pass">Pase anterior</string>
     <string name="passes_next_pass">Pase siguiente</string>
     <string name="passes_time">Hora</string>
-    <string name="passes_azimuth">Azimut</string>
-    <string name="passes_elevation">El.</string>
+    <string name="passes_azimuth">Dirección</string>
+    <string name="passes_elevation">Altura °</string>
     <string name="passes_range">Distancia</string>
-    <string name="passes_max_elevation">Elevación máxima</string>
+    <string name="passes_max_elevation">Punto más alto</string>
     <string name="passes_duration">Duración</string>
     <string name="passes_orbit">Órbita</string>
     <string name="passes_sunlit">Iluminado por el sol</string>

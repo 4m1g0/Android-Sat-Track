@@ -3,7 +3,7 @@
     <string name="station_channel">Satellite passes</string>
     <string name="station_notify_in">%1$s in %2$d min</string>
     <string name="station_notify_now">%1$s is coming up</string>
-    <string name="station_notify_text">Max %1$d° · AOS %2$s · %3$s → %4$s → %5$s</string>
+    <string name="station_notify_text">Up to %1$d° · rises %2$s · %3$s → %4$s → %5$s</string>
     <string name="station_sun">Sun</string>
     <string name="station_moon">Moon</string>
     <string name="station_sky_compass">Compass</string>
@@ -14,8 +14,8 @@
     <string name="station_sky_truncated">Showing the %1$d highest of %2$d above the horizon</string>
     <string name="station_rising">rising</string>
     <string name="station_setting">setting</string>
-    <string name="station_los_in">LOS in %1$s</string>
-    <string name="station_aos_in">AOS in %1$s</string>
+    <string name="station_los_in">sets in %1$s</string>
+    <string name="station_aos_in">rises in %1$s</string>
     <string name="station_always_up">does not set</string>
     <string name="station_look">Az %1$d° %2$s · %3$d km</string>
     <string name="station_compass_none">No reading from the compass of the phone.</string>
@@ -55,7 +55,7 @@
     <string name="station_target">Target: %1$s</string>
     <string name="station_actual">Rotator: %1$s</string>
     <string name="station_engage">Track with the rotator</string>
-    <string name="station_status_waiting">Waiting at the AOS position</string>
+    <string name="station_status_waiting">Waiting where it will rise</string>
     <string name="station_status_tracking">Tracking</string>
     <string name="station_status_finished">Pass finished</string>
     <string name="station_status_no_pass">No pass in the next 48 hours</string>
@@ -68,7 +68,7 @@
     <string name="station_cycle">Cycle</string>
     <string name="station_min_change">Minimum change to send</string>
     <string name="station_back">Back</string>
-    <string name="station_sources">Sources of elements</string>
+    <string name="station_sources">Orbit data sources</string>
     <string name="station_title">Stations</string>
     <string name="station_settings">Settings</string>
     <string name="station_about">About</string>
@@ -78,7 +78,7 @@
     <string name="station_utc">Times in UTC</string>
     <string name="station_keep_on">Keep the screen on</string>
     <string name="station_wifi_only">Automatic updates only on Wi-Fi</string>
-    <string name="station_mask">Elevation of AOS and LOS (mask)</string>
+    <string name="station_mask">Count a pass from this height above the horizon</string>
     <string name="station_min_el">Hide passes lower than</string>
     <string name="station_notify">Notify before the passes of favourites</string>
     <string name="station_notify_favourites">Favourite satellites: %1$d</string>

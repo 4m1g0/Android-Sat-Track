@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.RssFeed
@@ -43,6 +44,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,16 +88,23 @@ fun MoreScreen(nav: Nav) {
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
         Entry(Icons.Outlined.RssFeed, R.string.station_sources) { nav.sources() }
         Entry(Icons.Outlined.LocationOn, R.string.station_title) { nav.station() }
-        Entry(Icons.Outlined.Tune, R.string.station_control_title) { nav.control(null) }
         Entry(Icons.Outlined.Settings, R.string.station_settings) { nav.settings() }
+        var help by rememberSaveable { mutableStateOf(false) }
+        Entry(Icons.AutoMirrored.Outlined.HelpOutline, R.string.help_title) { help = true }
+        if (help) Glossary { help = false }
+        HorizontalDivider()
+        Text(stringResource(R.string.more_advanced), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmall)
+        Entry(Icons.Outlined.Tune, R.string.station_control_title, R.string.more_control) { nav.control(null) }
         Entry(Icons.Outlined.Info, R.string.station_about) { about = true }
     }
     if (about) About { about = false }
 }
 
 @Composable
-private fun Entry(icon: ImageVector, label: Int, onClick: () -> Unit) =
-    ListItem({ Text(stringResource(label)) }, Modifier.clickable(onClick = onClick), leadingContent = { Icon(icon, null) })
+private fun Entry(icon: ImageVector, label: Int, about: Int? = null, onClick: () -> Unit) = ListItem(
+    { Text(stringResource(label)) }, Modifier.clickable(onClick = onClick), leadingContent = { Icon(icon, null) },
+    supportingContent = about?.let { { Text(stringResource(it)) } })
 
 @Composable
 private fun About(onDismiss: () -> Unit) {
@@ -123,6 +132,12 @@ fun SettingsScreen(nav: Nav) {
             Options(R.string.station_mask, listOf(0.0, 3.0, 5.0, 10.0, 15.0), prefs.mask, { "%.0f°".format(it) }) { v -> copy(mask = v) }
             Options(R.string.station_min_el, listOf(0.0, 5.0, 10.0, 20.0, 30.0), prefs.minMaxEl, { "%.0f°".format(it) }) { v -> copy(minMaxEl = v) }
             Notifications(prefs)
+            HorizontalDivider()
+            var advanced by rememberSaveable { mutableStateOf(prefs.rotatorHost.isNotBlank() || prefs.rigHost.isNotBlank()) }
+            TextButton({ advanced = !advanced }, Modifier.fillMaxWidth()) {
+                Text(stringResource(if (advanced) R.string.settings_advanced_hide else R.string.settings_advanced_show))
+            }
+            if (!advanced) return@Column
             Header(R.string.station_rotator)
             Host(prefs.rotatorHost, prefs.rotatorPort, { v -> copy(rotatorHost = v) }) { v -> copy(rotatorPort = v) }
             Options(

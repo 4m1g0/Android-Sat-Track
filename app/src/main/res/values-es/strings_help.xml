@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">¿Qué significan las palabras?</string>
+    <string name="help_elevation">Elevación (°)</string>
+    <string name="help_elevation_text">A qué altura mirar: 0° es el horizonte, 90° justo encima de ti. Cuanto más alto, más cerca y mejor señal.</string>
+    <string name="help_azimuth">Azimut (°)</string>
+    <string name="help_azimuth_text">Hacia dónde mirar, como en una brújula: 0° norte, 90° este, 180° sur, 270° oeste.</string>
+    <string name="help_rises">Sale y se pone (AOS y LOS)</string>
+    <string name="help_rises_text">Un pase empieza cuando el satélite sale por tu horizonte y acaba cuando se pone. En radio se llaman AOS y LOS.</string>
+    <string name="help_highest">Punto más alto (TCA)</string>
+    <string name="help_highest_text">La mitad del pase, el mejor momento. Dice lo bueno que es el pase.</string>
+    <string name="help_data">Datos de órbita (TLE, elementos)</string>
+    <string name="help_data_text">Los números que describen cada órbita. Se descargan solos; pasados unos días las horas se desvían.</string>
+    <string name="help_doppler">Doppler</string>
+    <string name="help_doppler_text">El satélite va muy rápido: se oye en una frecuencia algo más alta mientras se acerca y más baja al alejarse. Ve resintonizando.</string>
+    <string name="help_footprint">Cobertura (huella)</string>
+    <string name="help_footprint_text">El círculo de la Tierra desde el que se ve el satélite en ese momento. Si estás dentro, puedes oírlo.</string>
+    <string name="pass_excellent">Pase excelente</string>
+    <string name="pass_good">Pase bueno</string>
+    <string name="pass_fair">Pase regular</string>
+    <string name="pass_low">Pase muy bajo</string>
+    <string name="data_today">Datos de órbita de hoy: bien.</string>
+    <string name="data_yesterday">Datos de órbita de ayer: bien.</string>
+    <string name="data_days">Datos de órbita de hace %1$d días: aún sirven.</string>
+    <string name="data_old">Datos de órbita de hace %1$d días: las horas pueden fallar.</string>
+    <string name="data_missing">Aún no hay datos de órbita. Conéctate a internet y descárgalos.</string>
+    <string name="data_stale">Hay datos de órbita antiguos: las horas pueden fallar.</string>
+    <string name="data_failed">No se ha podido descargar: %1$s</string>
+    <string name="data_download">Descargar ahora</string>
+    <string name="data_downloading">Descargando…</string>
+    <string name="soon_minutes">%1$d min</string>
+    <string name="soon_hours">%1$d h %2$d min</string>
+    <string name="soon_days">%1$d días</string>
+    <string name="next_title">PRÓXIMO PASE SOBRE TI</string>
+    <string name="next_in">en %1$s</string>
+    <string name="next_now">¡ahora! quedan %1$s</string>
+    <string name="next_quality">%1$s (máx. %2$d°)</string>
+    <string name="next_look">%1$s sale por el %2$s · %3$s se pone por el %4$s</string>
+    <string name="next_visible">Puede que lo veas a simple vista, si el cielo está despejado.</string>
+    <string name="next_listen">Escucha en %1$s MHz %2$s. Sintoniza unos %3$s al salir y %4$s al ponerse: su velocidad desplaza la frecuencia (Doppler).</string>
+    <string name="next_no_frequency">No se conoce ninguna frecuencia para escucharlo.</string>
+    <string name="next_alarm">Avísame</string>
+    <string name="next_alarm_on">Aviso activado: %1$d min antes de cada buen pase de este satélite.</string>
+    <string name="next_alarm_low">Avisos activados para pases desde %1$d°. Este es más bajo: no sonará.</string>
+    <string name="next_alarm_change">Cambiar avisos</string>
+    <string name="next_point">Cómo apuntar</string>
+    <string name="next_more">Detalles</string>
+    <string name="passes_rises">Sale</string>
+    <string name="passes_highest">Máximo</string>
+    <string name="passes_sets">Se pone</string>
+    <string name="passes_do">Qué hacer con este pase</string>
+    <string name="passes_more">Más…</string>
+    <string name="passes_doppler_hint">Resintoniza durante el pase: la velocidad del satélite desplaza la frecuencia (Doppler).</string>
+    <string name="point_how">Apunta la antena como el móvil y muévete hasta que las dos flechas estén cerca de 0°.</string>
+    <string name="settings_advanced_show">Avanzado: rotor y radio</string>
+    <string name="settings_advanced_hide">Ocultar rotor y radio</string>
+    <string name="more_advanced">Avanzado</string>
+    <string name="more_control">Solo para antenas motorizadas o radios controladas por ordenador</string>
+    <string name="control_none">Para mover una antena o sintonizar una radio desde aquí necesitas Hamlib (rotctld o rigctld) en tu red. Si no lo tienes, no necesitas esta pantalla.</string>
+    <string name="control_set_up">Poner la dirección</string>
+    <string name="welcome_step">Paso %1$d de 2</string>
+    <string name="welcome_where">¿Dónde estás?</string>
+    <string name="welcome_where_text">Cuándo pasa un satélite depende del lugar. Solo se guarda en este móvil.</string>
+    <string name="welcome_use_position">Usar mi posición</string>
+    <string name="welcome_type">Escribirla</string>
+    <string name="welcome_here">Mi sitio</string>
+    <string name="welcome_what">¿Qué quieres seguir?</string>
+    <string name="welcome_stations">Estaciones espaciales: la ISS y la estación china. Fáciles de ver y de oír.</string>
+    <string name="welcome_amateur">Radioaficionados: satélites por los que hablan los radioaficionados.</string>
+    <string name="welcome_weather">Meteorológicos: satélites que fotografían las nubes.</string>
+    <string name="welcome_fossa">FOSSA: pequeños satélites LoRa, que reciben las estaciones TinyGS.</string>
+    <string name="welcome_later">Puedes cambiarlo después en la lista de arriba y en Satélites.</string>
+    <string name="welcome_skip">Saltar</string>
+    <string-array name="directions">
+        <item>norte</item>
+        <item>noreste</item>
+        <item>este</item>
+        <item>sureste</item>
+        <item>sur</item>
+        <item>suroeste</item>
+        <item>oeste</item>
+        <item>noroeste</item>
+    </string-array>
+</resources>

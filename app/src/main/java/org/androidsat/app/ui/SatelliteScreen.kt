@@ -161,6 +161,7 @@ fun SatelliteScreen(nav: Nav, noradId: Int) {
                     IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.catalog_back)) }
                 },
                 actions = {
+                    HelpButton()
                     IconButton(onClick = { toggleFavourite(noradId) }) {
                         Icon(
                             if (favourite) Icons.Outlined.Star else Icons.Outlined.StarOutline,

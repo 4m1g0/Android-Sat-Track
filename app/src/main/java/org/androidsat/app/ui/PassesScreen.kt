@@ -139,14 +139,16 @@ fun PassesScreen(nav: Nav) {
                 BadgedBox({ if (filtered) Badge() }) { Icon(Icons.Outlined.FilterList, stringResource(R.string.passes_filter)) }
             }
             ShareMenu(passes, station)
+            HelpButton()
         }
         DayBar(from, now) { from = it }
         if (store.busy) LinearProgressIndicator({ store.progress }, Modifier.fillMaxWidth())
         if (!prefs.stationChosen) Notice(stringResource(R.string.passes_no_station, station.name)) { nav.station() }
         if (store.truncated) Notice(stringResource(R.string.passes_truncated, PassStore.MAX_SATELLITES))
-        if (passes.any { it.elementsAgeDays > STALE_DAYS }) Notice(stringResource(R.string.passes_stale, STALE_DAYS.toInt()))
+        if (catalog.all.isNotEmpty() && passes.any { it.elementsAgeDays > STALE_DAYS }) DataProblem(missing = false)
 
         when {
+            catalog.all.isEmpty() -> DataProblem(missing = true)
             catalog.shown.isEmpty() -> Empty(stringResource(R.string.passes_no_satellites), stringResource(R.string.passes_sources)) { nav.sources() }
             passes.isEmpty() && store.busy -> Empty(stringResource(R.string.passes_computing))
             passes.isEmpty() && store.passes.isEmpty() && prefs.minMaxEl <= 0 -> Empty(stringResource(R.string.passes_none))
@@ -154,7 +156,7 @@ fun PassesScreen(nav: Nav) {
                 stringResource(R.string.passes_clear_filter), ::clearFilters)
             timeline -> PassTimeline(passes, store.fromMs, store.toMs, station, prefs.favourites, now, axis,
                 { nav.pass(it) }, { nav.satellite(it) }, Modifier.weight(1f))
-            else -> PassList(passes, now, prefs.favourites, station, nav)
+            else -> PassList(passes, now, prefs.favourites, station, from == null, nav)
         }
     }
     if (filtering) FilterSheet(
@@ -164,7 +166,8 @@ fun PassesScreen(nav: Nav) {
 }
 
 @Composable
-private fun PassList(passes: List<Pass>, now: State<Long>, favourites: Set<Int>, station: Station, nav: Nav) {
+private fun PassList(passes: List<Pass>, now: State<Long>, favourites: Set<Int>, station: Station, fromNow: Boolean, nav: Nav) {
+    val next by remember(passes, favourites) { derivedStateOf { headline(passes, now.value, favourites) } }
     val active by remember(passes) { derivedStateOf { passes.filter { now.value in it.aosMs..it.losMs }.mapTo(HashSet()) { it.key } } }
     val overlapping by produceState(emptySet<String>(), passes) {
         value = withContext(Dispatchers.Default) { Passes.conflicts(passes).flatMapTo(HashSet()) { listOf(it.first.key, it.second.key) } }
@@ -183,6 +186,8 @@ private fun PassList(passes: List<Pass>, now: State<Long>, favourites: Set<Int>,
                 HorizontalDivider()
             }
         }
+        val first = next.takeIf { fromNow }
+        if (first != null) item(key = "next") { NextPassCard(nav, first, now.value) }
         if (running.isNotEmpty()) section(inProgress, running)
         for ((title, list) in days) section(title, list)
     }
@@ -217,6 +222,7 @@ private fun PassRow(pass: Pass, now: State<Long>, active: Boolean, favourite: Bo
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("${pass.maxEl.roundToInt()}°", color = elevationColor(pass.maxEl), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(qualityWord(pass.maxEl)), color = elevationColor(pass.maxEl), style = small)
                 Countdown(pass, now, muted)
             }
         }

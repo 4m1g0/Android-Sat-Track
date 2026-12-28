@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -56,6 +57,7 @@ class Nav(private val controller: NavHostController) {
     fun back() { controller.popBackStack() }
     fun globe() = tab("globe")
     fun passes() = tab("passes")
+    fun sky() = tab("sky")
     fun satellite(noradId: Int) = controller.navigate("satellite/$noradId")
     /** The pass is calculated again from its satellite and TCA. */
     fun pass(noradId: Int, tcaMs: Long) = controller.navigate("pass/$noradId/$tcaMs")
@@ -92,6 +94,8 @@ fun MainScreen(request: MutableStateFlow<PassRequest?>) = SatTheme {
         request.value = null
     }
     KeepScreenOn()
+    val context = LocalContext.current
+    var welcome by rememberSaveable { mutableStateOf(welcomeNeeded(context)) }
     val route = controller.currentBackStackEntryAsState().value?.destination?.route ?: Tab.GLOBE.route
     // The pages opened from a tab belong to it.
     var current by rememberSaveable { mutableStateOf(Tab.GLOBE.route) }
@@ -127,6 +131,7 @@ fun MainScreen(request: MutableStateFlow<PassRequest?>) = SatTheme {
             }
         }
     }
+    if (welcome) Welcome { welcome = false }
 }
 
 private fun androidx.navigation.NavGraphBuilder.screen(route: String, content: @Composable (Bundle) -> Unit) =

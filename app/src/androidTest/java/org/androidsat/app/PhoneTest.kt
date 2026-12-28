@@ -51,6 +51,7 @@ class PhoneTest {
         Selection.set(null)
         Prefs.update { before }
         Thread.sleep(500)
+        runBlocking { PassAlarms.reschedule(context) }     // the alarms of the user, as before the changes of a test
         instrumentation.runOnMainSync { activity.finish() }
     }
 
@@ -91,8 +92,86 @@ class PhoneTest {
 
     private fun shot(name: String, waitMs: Long = 1500) {
         Thread.sleep(waitMs)
-        File(context.getExternalFilesDir(null), "$name.png").outputStream().use {
-            instrumentation.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 90, it)
+        val picture = instrumentation.uiAutomation.takeScreenshot()
+        // The second place is the one that phone.sh can copy.
+        for (dir in listOf(context.getExternalFilesDir(null), File(context.filesDir, "screens").apply { mkdirs() }))
+            File(dir, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
+    }
+
+    private fun open() = instrumentation.startActivitySync(
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+
+    private fun shows(label: String) = nodes().any { it.text?.toString()?.contains(label) == true }
+
+    private fun back() {
+        instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        Thread.sleep(700)
+    }
+
+    /** Scrolls the biggest list until [id] can be pressed. */
+    private fun reach(id: Int) = waitFor(text(id), 20_000) {
+        pressable { it.says(text(id)) }.isNotEmpty() || false.also {
+            nodes().filter { it.isScrollable }.maxByOrNull { n -> android.graphics.Rect().also { n.getBoundsInScreen(it) }.height() }
+                ?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+            Thread.sleep(500)
+        }
+    }
+
+    /** First use, the card of the next pass, its help and what it leads to. With the position of Madrid: nothing of the user is in the pictures. */
+    @Test fun firstUseAndNextPass() {
+        val memory = context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE)
+        val welcomed = memory.getBoolean("welcomed", false)
+        try {
+            memory.edit().remove("welcomed").commit()
+            Prefs.update { PrefsData(imagery = "offline") }
+            activity = open()
+            waitFor("welcome") { shows(text(R.string.welcome_where)) }
+            shot("first_1")
+            press(R.string.welcome_type)
+            val fields = nodes().filter { it.isEditable }
+            for ((field, value) in fields.drop(1).zip(listOf("40.4168", "-3.7038"))) field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,
+                android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) })
+            press(R.string.station_save)
+            waitFor("second step") { shows(text(R.string.welcome_what)) }
+            assertTrue("station", Prefs.now.stationChosen && abs(Prefs.station.lat - 40.4168) < 1e-6)
+            shot("first_2")
+            press(R.string.welcome_stations)
+            assertTrue("welcome goes away", !shows(text(R.string.welcome_what)))
+            waitFor("card on the globe", 30_000) { shows(text(R.string.next_more)) }
+            shot("next_globe", 4000)
+            tab(R.string.tab_passes)
+            waitFor("card", 30_000) { shows(text(R.string.next_title)) }
+            shot("next_passes", 3000)
+            press(R.string.help_title)
+            shot("help")
+            press(R.string.station_close)
+            press(R.string.next_more)
+            waitFor("pass", 20_000) { shows(text(R.string.passes_do)) || shows(text(R.string.passes_sets)) }
+            shot("pass", 4000)
+            reach(R.string.passes_more)
+            shot("pass_actions")
+            back()
+            waitFor("card again") { shows(text(R.string.next_title)) }
+            press(R.string.next_point)
+            waitFor("pointing") { shows(text(R.string.point_how)) }
+            shot("next_point", 3000)
+            tab(R.string.tab_more)
+            shot("more")
+            press(R.string.station_settings)
+            shot("settings")
+            back()
+            press(R.string.station_control_title)
+            waitFor("no hardware") { shows(text(R.string.control_set_up)) }
+            shot("control_none")
+            back()
+            activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            Thread.sleep(2000)
+            tab(R.string.tab_passes)
+            shot("land_passes", 4000)
+            tab(R.string.tab_globe)
+            shot("land_globe", 6000)
+        } finally {
+            memory.edit().putBoolean("welcomed", welcomed).commit()
         }
     }
 

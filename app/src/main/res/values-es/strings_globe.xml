@@ -49,12 +49,12 @@
     <string name="globe_eclipse">Eclipse</string>
     <string name="globe_subpoint">Punto subsatélite</string>
     <string name="globe_orbit">Órbita</string>
-    <string name="globe_age">Edad de elementos</string>
+    <string name="globe_age">Datos de órbita</string>
     <string name="globe_days">%1$.1f d</string>
     <string name="globe_no_pass">Sin pases en 48 h</string>
     <string name="globe_always_visible">Siempre sobre la estación</string>
-    <string name="globe_los_in">LOS en %1$s</string>
-    <string name="globe_aos_in">AOS en %1$s</string>
+    <string name="globe_los_in">Se pone en %1$s</string>
+    <string name="globe_aos_in">Sale en %1$s</string>
     <string name="globe_previous_pass">Pase anterior</string>
     <string name="globe_next_pass">Pase siguiente</string>
     <string name="globe_details">Detalles</string>

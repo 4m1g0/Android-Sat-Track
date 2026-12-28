@@ -144,6 +144,12 @@ fun GlobeScreen(nav: Nav, visible: Boolean) {
                             Clock.set(pass.aosMs - LEAD_MS)
                         }
                     }
+                    if (selected == null) {
+                        val store by PassStore.flow.collectAsStateWithLifecycle()
+                        val now by rememberNow(10_000)
+                        val next = if (now !in store.fromMs..store.toMs) null else headline(store.passes, now, prefs.favourites)
+                        if (next != null) NextPassStrip(next) { nav.passes() }
+                    }
                     TimeControls(Modifier.fillMaxWidth())
                 }
             }
@@ -213,9 +219,7 @@ private fun Banners(nav: Nav, web: GlobeController) {
     if (!prefs.stationChosen && !dismissed) {
         Banner(stringResource(R.string.globe_no_station), stringResource(R.string.globe_set_station), { dismissed = true }) { nav.station() }
     }
-    if (catalog.all.isEmpty() && catalog.updating.isEmpty()) {
-        Banner(stringResource(R.string.globe_empty), stringResource(R.string.globe_sources)) { nav.sources() }
-    }
+    if (catalog.all.isEmpty()) GlobePanel { DataProblem(missing = true) }
 }
 
 @Composable
@@ -277,6 +281,7 @@ private fun SatelliteCard(nav: Nav, web: GlobeController, sat: Satellite, onPass
                         stringResource(if (expanded) R.string.globe_collapse else R.string.globe_expand),
                     )
                 }
+                HelpButton()
                 IconButton({ Selection.set(null) }) { Icon(Icons.Outlined.Close, stringResource(R.string.globe_close)) }
             }
             if (!expanded) return@Column
@@ -303,7 +308,7 @@ private fun SatelliteCard(nav: Nav, web: GlobeController, sat: Satellite, onPass
                 Text(countdown, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                 IconButton({ jump(false) }) { Icon(Icons.Outlined.SkipPrevious, stringResource(R.string.globe_previous_pass)) }
                 IconButton({ jump(true) }) { Icon(Icons.Outlined.SkipNext, stringResource(R.string.globe_next_pass)) }
-                IconButton({ nav.satellite(sat.id) }) { Icon(Icons.Outlined.Info, stringResource(R.string.globe_details)) }
+                TextButton({ nav.satellite(sat.id) }) { Text(stringResource(R.string.globe_details)) }
             }
         }
     }

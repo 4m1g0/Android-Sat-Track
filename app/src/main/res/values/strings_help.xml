@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">What do the words mean?</string>
+    <string name="help_elevation">Elevation (°)</string>
+    <string name="help_elevation_text">How high to look: 0° is the horizon, 90° straight above you. The higher, the closer and the better the signal.</string>
+    <string name="help_azimuth">Azimuth (°)</string>
+    <string name="help_azimuth_text">Which way to face, like a compass: 0° north, 90° east, 180° south, 270° west.</string>
+    <string name="help_rises">Rises and sets (AOS and LOS)</string>
+    <string name="help_rises_text">A pass starts when the satellite rises over your horizon and ends when it sets. Radio people call them AOS and LOS.</string>
+    <string name="help_highest">Highest point (TCA)</string>
+    <string name="help_highest_text">The middle of the pass, the best moment. It tells how good the pass is.</string>
+    <string name="help_data">Orbit data (TLE, elements)</string>
+    <string name="help_data_text">The numbers that describe each orbit. They are downloaded by themselves; after some days the times drift.</string>
+    <string name="help_doppler">Doppler</string>
+    <string name="help_doppler_text">The satellite moves fast, so you hear it a bit higher in frequency while it approaches and lower as it leaves. Retune as it passes.</string>
+    <string name="help_footprint">Footprint</string>
+    <string name="help_footprint_text">The circle of the Earth from which the satellite is seen at that moment. Inside it, you can hear it.</string>
+    <string name="pass_excellent">Excellent pass</string>
+    <string name="pass_good">Good pass</string>
+    <string name="pass_fair">Fair pass</string>
+    <string name="pass_low">Low pass</string>
+    <string name="data_today">Orbit data from today: fine.</string>
+    <string name="data_yesterday">Orbit data from yesterday: fine.</string>
+    <string name="data_days">Orbit data %1$d days old: still usable.</string>
+    <string name="data_old">Orbit data %1$d days old: the times may be wrong.</string>
+    <string name="data_missing">There is no orbit data yet. Connect to the internet and download it.</string>
+    <string name="data_stale">Some orbit data is old: the times may be wrong.</string>
+    <string name="data_failed">Could not download: %1$s</string>
+    <string name="data_download">Download now</string>
+    <string name="data_downloading">Downloading…</string>
+    <string name="soon_minutes">%1$d min</string>
+    <string name="soon_hours">%1$d h %2$d min</string>
+    <string name="soon_days">%1$d days</string>
+    <string name="next_title">NEXT PASS OVER YOU</string>
+    <string name="next_in">in %1$s</string>
+    <string name="next_now">now! %1$s left</string>
+    <string name="next_quality">%1$s (max %2$d°)</string>
+    <string name="next_look">%1$s rises in the %2$s · %3$s sets in the %4$s</string>
+    <string name="next_visible">You may see it with the naked eye, if the sky is clear.</string>
+    <string name="next_listen">Listen at %1$s MHz %2$s. Tune about %3$s when it rises and %4$s when it sets: its speed shifts the frequency (Doppler).</string>
+    <string name="next_no_frequency">No known frequency to listen to.</string>
+    <string name="next_alarm">Alert me</string>
+    <string name="next_alarm_on">Alarm on: %1$d min before each good pass of this satellite.</string>
+    <string name="next_alarm_low">Alarm on for passes from %1$d°. This one is lower: it will not ring.</string>
+    <string name="next_alarm_change">Change alarms</string>
+    <string name="next_point">How to point</string>
+    <string name="next_more">Details</string>
+    <string name="passes_rises">Rises</string>
+    <string name="passes_highest">Highest</string>
+    <string name="passes_sets">Sets</string>
+    <string name="passes_do">What to do with this pass</string>
+    <string name="passes_more">More…</string>
+    <string name="passes_doppler_hint">Retune during the pass: the speed of the satellite shifts the frequency (Doppler).</string>
+    <string name="point_how">Point the antenna along the phone and move until both arrows are near 0°.</string>
+    <string name="settings_advanced_show">Advanced: rotator and radio</string>
+    <string name="settings_advanced_hide">Hide rotator and radio</string>
+    <string name="more_advanced">Advanced</string>
+    <string name="more_control">Only for a motorised antenna or a radio run by computer</string>
+    <string name="control_none">To move an antenna or tune a radio from here you need Hamlib (rotctld or rigctld) running on your network. Without it you do not need this screen.</string>
+    <string name="control_set_up">Set the address</string>
+    <string name="welcome_step">Step %1$d of 2</string>
+    <string name="welcome_where">Where are you?</string>
+    <string name="welcome_where_text">When a satellite passes depends on the place. It is only kept on this phone.</string>
+    <string name="welcome_use_position">Use my position</string>
+    <string name="welcome_type">Type it</string>
+    <string name="welcome_here">My place</string>
+    <string name="welcome_what">What do you want to follow?</string>
+    <string name="welcome_stations">Space stations: the ISS and the Chinese station. Easy to see and to hear.</string>
+    <string name="welcome_amateur">Amateur radio: satellites that ham radio operators talk through.</string>
+    <string name="welcome_weather">Weather: satellites that photograph the clouds.</string>
+    <string name="welcome_fossa">FOSSA: small LoRa satellites, received by TinyGS stations.</string>
+    <string name="welcome_later">You can change it later in the list at the top and in Satellites.</string>
+    <string name="welcome_skip">Skip</string>
+    <string-array name="directions">
+        <item>north</item>
+        <item>north-east</item>
+        <item>east</item>
+        <item>south-east</item>
+        <item>south</item>
+        <item>south-west</item>
+        <item>west</item>
+        <item>north-west</item>
+    </string-array>
+</resources>

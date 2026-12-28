@@ -56,6 +56,13 @@ import org.androidsat.core.Look
 import org.androidsat.core.Transmitter
 import kotlin.math.roundToInt
 
+/** Somebody who has a rotator or a radio wrote its address: only they see the controls everywhere. */
+@Composable
+internal fun hasStationHardware(): Boolean {
+    val prefs by Prefs.flow.collectAsStateWithLifecycle()
+    return prefs.rotatorHost.isNotBlank() || prefs.rigHost.isNotBlank()
+}
+
 @Composable
 fun ControlScreen(nav: Nav, noradId: Int?) {
     val state by Tracker.flow.collectAsStateWithLifecycle()
@@ -98,10 +105,15 @@ fun ControlScreen(nav: Nav, noradId: Int?) {
                 )
                 if (transmitter != null && look != null) Frequencies(transmitter, look, state)
             }
-            Rotator(nav, state)
-            Radio(nav, state)
+            if (hasStationHardware()) {
+                Rotator(nav, state)
+                Radio(nav, state)
+            } else Section(null) {
+                Text(stringResource(R.string.control_none))
+                Button({ nav.settings() }) { Text(stringResource(R.string.control_set_up)) }
+            }
         }
-        Button(
+        if (hasStationHardware()) Button(
             { Tracker.stop() }, Modifier.fillMaxWidth().padding(12.dp).height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
         ) { Text(stringResource(R.string.station_stop), style = MaterialTheme.typography.titleLarge) }
@@ -159,7 +171,7 @@ private fun Frequencies(t: Transmitter, look: Look, state: Tracker.State) = Sect
 private fun Frequency(label: Int, hz: Long, mode: String, offset: Long, onOffset: (Long) -> Unit) {
     Text(listOfNotNull(stringResource(label), mode.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.labelLarge)
     Text(mhz(hz), fontSize = 34.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, maxLines = 1)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (step in longArrayOf(-1000, -100, 100, 1000)) OutlinedButton({ onOffset(offset + step) }, Modifier.height(48.dp)) {
             Text("%+d".format(step))
         }
