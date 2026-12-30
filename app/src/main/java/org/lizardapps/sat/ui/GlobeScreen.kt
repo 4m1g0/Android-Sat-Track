@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -117,6 +118,7 @@ fun GlobeScreen(nav: Nav, visible: Boolean) {
         web.flyTo(wanted.noradId)
     }
 
+    val asking by PlaceOnMap.asking.collectAsStateWithLifecycle()
     val overlay = rememberSaveableStateHolder()
     Box(Modifier.fillMaxSize()) {
         GlobeWeb(web, visible, options, selected, Modifier.fillMaxSize())
@@ -125,6 +127,13 @@ fun GlobeScreen(nav: Nav, visible: Boolean) {
             // The insets are read here: those of the parent are already consumed.
             val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).asPaddingValues()
             BoxWithConstraints(Modifier.fillMaxSize().padding(insets).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 28.dp)) {
+                asking?.let { a ->
+                    PlacePanel(a, Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp), onLayers = { layers = true }) { use ->
+                        val form = PlaceOnMap.finish(use)
+                        if (form != null && form.index != StationDraft.WELCOME) nav.stationForm()
+                    }
+                    return@BoxWithConstraints
+                }
                 val landscape = maxWidth > maxHeight
                 val sideWidth = 340.dp
                 Column(

@@ -66,6 +66,11 @@ class Nav(private val controller: NavHostController) {
     fun sources() = controller.navigate("sources")
     fun settings() = controller.navigate("settings")
     fun station() = controller.navigate("station")
+    /** Back from the globe to the form of a station, with the page it is opened from under it. */
+    internal fun stationForm() {
+        tab("more")
+        station()
+    }
     /** Shows a satellite in the globe, now or just before a pass. */
     fun showInGlobe(noradId: Int, pass: Pass? = null) {
         if (pass != null) Clock.set(pass.aosMs - 30_000, 1.0)
@@ -131,7 +136,8 @@ fun MainScreen(request: MutableStateFlow<PassRequest?>) = SatTheme {
             }
         }
     }
-    if (welcome) Welcome { welcome = false }
+    val placing by PlaceOnMap.asking.collectAsStateWithLifecycle()
+    if (welcome && placing == null) Welcome(onMap = nav::globe) { welcome = false }
 }
 
 private fun androidx.navigation.NavGraphBuilder.screen(route: String, content: @Composable (Bundle) -> Unit) =

@@ -102,6 +102,9 @@
     <string name="station_delete_confirm">¿Borrar la estación «%1$s»?</string>
     <string name="station_name">Nombre</string>
     <string name="station_use_gps">Usar posición GPS</string>
+    <string name="station_map">Elegir en el mapa</string>
+    <string name="station_map_hint">Toca en el mapa donde está la estación. Acércate para afinar más; en Capas, el mapa «Calles» tiene más detalle.</string>
+    <string name="station_map_use">Usar este sitio</string>
     <string name="station_gps_off">La ubicación está desactivada en el móvil.</string>
     <string name="station_gps_failed">No llega la posición. Prueba a cielo abierto.</string>
     <string name="station_gps_denied">Permiso de ubicación denegado.</string>

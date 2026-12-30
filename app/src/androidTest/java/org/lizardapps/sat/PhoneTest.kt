@@ -255,6 +255,29 @@ class PhoneTest {
         assertTrue("$azimuth and $expected", abs((azimuth - expected + 540) % 360 - 180) < 10 || abs(system[1]) > 60)
     }
 
+    /** A new station with a tap on the globe. It is not saved. */
+    @Test fun positionOnTheMap() {
+        tab(R.string.tab_more)
+        press(R.string.station_title)
+        press(R.string.station_add)
+        press(R.string.station_map)
+        waitFor("panel") { shows(text(R.string.station_map_hint)) }
+        Thread.sleep(8000)          // the globe may be loading
+        val screen = context.resources.displayMetrics
+        val at = android.os.SystemClock.uptimeMillis()
+        for ((action, ms) in listOf(android.view.MotionEvent.ACTION_DOWN to 0L, android.view.MotionEvent.ACTION_UP to 60L)) instrumentation.uiAutomation
+            .injectInputEvent(android.view.MotionEvent.obtain(at, at + ms, action, screen.widthPixels / 2f, screen.heightPixels / 2f, 0)
+                .apply { source = android.view.InputDevice.SOURCE_TOUCHSCREEN }, true)
+        waitFor("place") { pressable { it.says(text(R.string.station_map_use)) }.any { it.isEnabled } }
+        shot("place_on_map")
+        press(R.string.station_map_use)
+        waitFor("coordinates in the form") { located() }
+        press(R.string.station_map)
+        waitFor("panel again") { shows(text(R.string.station_map_hint)) }
+        back()
+        waitFor("the form as it was") { located() }
+    }
+
     /** The permission is for the person to give, on the phone: here it only waits. */
     @Test fun position() {
         tab(R.string.tab_more)

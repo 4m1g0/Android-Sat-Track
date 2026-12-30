@@ -14,6 +14,9 @@ import org.lizardapps.sat.core.Transmitter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.lizardapps.sat.ui.PlaceOnMap
+import org.lizardapps.sat.ui.StationDraft
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.net.URL
 
@@ -89,5 +92,18 @@ class LogicTest {
         val merged = mergeTransmitters(database, user).getValue(1)
         assertEquals(listOf("edited", "live", "dead"), merged.map { it.id })
         assertEquals("new", merged.first().description)
+    }
+
+    @Test fun aPlaceOnTheMapComesBackToItsForm() {
+        val form = StationDraft(2, "Roof", "40°25'N", "", "12")
+        PlaceOnMap.ask(form, null)
+        assertEquals("cancelled: as it was", form, PlaceOnMap.finish(true))
+        assertNull("it was not of the welcome", PlaceOnMap.take(welcome = true))
+        assertEquals(form, PlaceOnMap.take(welcome = false))
+        PlaceOnMap.ask(form, 1.0 to 2.0)
+        PlaceOnMap.tapped(-33.5, 151.25)
+        PlaceOnMap.finish(true)
+        assertEquals(form.copy(lat = "-33.500000", lon = "151.250000"), PlaceOnMap.take(welcome = false))
+        assertNull("only once", PlaceOnMap.take(welcome = false))
     }
 }

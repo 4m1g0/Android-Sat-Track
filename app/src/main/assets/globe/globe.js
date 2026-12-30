@@ -46,6 +46,7 @@
     let unplaced = true;                        // until somebody chooses a view, the first active station is brought to the centre
     let followPoint = null;                     // last projected subpoint of the followed satellite in 2D and Columbus view
     let onlineLayers = [];
+    let placing = false, placePoint, placed = null;    // choosing a place of the ground: the taps give coordinates and not satellites
     const queue = [];
 
     // ---- time and orbits ----
@@ -207,6 +208,7 @@
             s.point.show = show;
             s.label.show = show;
         }
+        placePoint.show = !!placed && (!occluder || occluder.isPointVisible(C.Cartesian3.multiplyByScalar(placed, 1.001, scratch)));
     }
 
     // ---- orbit, ground track, footprint and lines ----
@@ -518,8 +520,41 @@
         return best?.id ?? null;
     }
 
+    function markPlace(lon, lat) {
+        placed = C.Cartesian3.fromDegrees(lon, lat, 100);
+        placePoint.position = placed;
+    }
+
+    /** `{lat, lon}` starts with that place marked and seen from above, `{}` with none, `null` ends. */
+    function setPlacing(start) {
+        const before = placing;
+        placing = !!start;
+        if (placing !== before) applyImagery();
+        placed = null;
+        if (!placing) return;
+        if (cameraKind !== 'free') {
+            const sky = cameraKind === 'sky';
+            breakFollow();
+            if (sky) goHome();
+        }
+        if (Number.isFinite(start.lat) && Number.isFinite(start.lon)) {
+            unplaced = false;
+            markPlace(start.lon, start.lat);
+            lookDown(start.lon, start.lat, 2500000, 0);
+        }
+    }
+
+    function place(at) {
+        const ground = camera.pickEllipsoid(at, C.Ellipsoid.WGS84);
+        if (!ground) return;                    // the sky
+        const p = C.Cartographic.fromCartesian(ground), lat = C.Math.toDegrees(p.latitude), lon = C.Math.toDegrees(p.longitude);
+        markPlace(lon, lat);
+        post({ type: 'place', lat, lon });
+    }
+
     function watchInput() {
         new C.ScreenSpaceEventHandler(scene.canvas).setInputAction((event) => {
+            if (placing) return place(event.position);
             const id = pick(event.position);
             select(id);
             post({ type: 'pick', id });
@@ -560,11 +595,11 @@
         for (const layer of onlineLayers) scene.imageryLayers.remove(layer);
         onlineLayers = [];
         if (!(options.imagery in IMAGERY)) options.imagery = 'offline';
-        const source = IMAGERY[options.imagery];
+        const source = IMAGERY[options.imagery], lit = options.lighting && !placing;     // a place has to be found also at night
         let credit = source.credit;
         if (source.url) {
             onlineLayers.push(tileLayer(source, source.credit));
-            if (options.lighting) {
+            if (lit) {
                 const night = tileLayer(NIGHT, 'NASA EOSDIS GIBS');
                 night.dayAlpha = 0;
                 night.nightAlpha = 0.8;          // the chosen map stays faintly visible below the lights
@@ -574,7 +609,7 @@
             }
         }
         for (const layer of onlineLayers) scene.imageryLayers.add(layer);
-        scene.globe.enableLighting = options.lighting;
+        scene.globe.enableLighting = lit;
         document.getElementById('credits').textContent = credit;
     }
 
@@ -657,6 +692,8 @@
         points = scene.primitives.add(new C.PointPrimitiveCollection());
         stationPoints = scene.primitives.add(new C.PointPrimitiveCollection());
         stationLabels = scene.primitives.add(new C.LabelCollection());
+        placePoint = scene.primitives.add(new C.PointPrimitiveCollection()).add({ show: false, pixelSize: 14, color: color('#ffd54f'),
+            outlineColor: C.Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY });
         skyLabels = scene.primitives.add(new C.LabelCollection({ show: false }));
         labels = scene.primitives.add(new C.LabelCollection());
         applyImagery();
@@ -680,7 +717,7 @@
     }
 
     const api = {
-        setSatellites, setStations, select, setOptions, flyTo, setVisible, camera: setCamera,
+        setSatellites, setStations, select, setOptions, flyTo, setVisible, setPlacing, camera: setCamera,
         setClock(epochMs, rate) {
             clockEpoch = epochMs;
             clockRate = rate;
@@ -699,7 +736,7 @@
         return {
             simMs: lastSim, selected: selectedId, camera: cameraKind, mode: options.mode, frame: scene?.frameState.frameNumber,
             height: camera?.positionCartographic.height, position: sat?.alive ? C.Cartesian3.clone(sat.point.position) : null,
-            screen: at ? { x: at.x, y: at.y } : null,
+            screen: at ? { x: at.x, y: at.y } : null, placed: !!placePoint?.show,
         };
     };
 

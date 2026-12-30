@@ -102,6 +102,9 @@
     <string name="station_delete_confirm">Delete the station “%1$s”?</string>
     <string name="station_name">Name</string>
     <string name="station_use_gps">Use GPS position</string>
+    <string name="station_map">Choose on the map</string>
+    <string name="station_map_hint">Tap the map where the station is. Zoom in to be more exact; in Layers, the “Streets” imagery has more detail.</string>
+    <string name="station_map_use">Use this place</string>
     <string name="station_gps_off">Location is turned off in the phone.</string>
     <string name="station_gps_failed">No position received. Try under open sky.</string>
     <string name="station_gps_denied">Location permission denied.</string>

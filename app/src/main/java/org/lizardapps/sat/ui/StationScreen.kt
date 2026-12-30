@@ -152,7 +152,7 @@ private fun parseAngle(text: String, latitude: Boolean): Double? {
 @Composable
 fun StationScreen(nav: Nav) {
     val prefs by Prefs.flow.collectAsStateWithLifecycle()
-    var editing by remember { mutableStateOf<Int?>(null) }     // index; the size of the list is a new one
+    var editing by remember { mutableStateOf(PlaceOnMap.take(welcome = false)) }
     var deleting by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         StationTopBar(stringResource(R.string.station_title), nav)
@@ -175,7 +175,7 @@ fun StationScreen(nav: Nav) {
                         },
                         trailingContent = {
                             Row {
-                                IconButton({ editing = i }) { Icon(Icons.Outlined.Edit, stringResource(R.string.station_edit)) }
+                                IconButton({ editing = StationDraft(i, s) }) { Icon(Icons.Outlined.Edit, stringResource(R.string.station_edit)) }
                                 IconButton({ deleting = i }, enabled = prefs.stations.size > 1) {
                                     Icon(Icons.Outlined.Delete, stringResource(R.string.station_delete))
                                 }
@@ -191,9 +191,14 @@ fun StationScreen(nav: Nav) {
                 }
             }
         }
-        Button({ editing = prefs.stations.size }, Modifier.fillMaxWidth().padding(12.dp)) { Text(stringResource(R.string.station_add)) }
+        Button({ editing = StationDraft(prefs.stations.size) }, Modifier.fillMaxWidth().padding(12.dp)) { Text(stringResource(R.string.station_add)) }
     }
-    editing?.let { index -> StationDialog(prefs.stations.getOrNull(index), { editing = null }) { save(index, it); editing = null } }
+    editing?.let { form ->
+        StationDialog(form, adding = form.index >= prefs.stations.size, onDismiss = { editing = null }, onMap = nav::globe) {
+            save(form.index, it)
+            editing = null
+        }
+    }
     deleting?.let { index ->
         AlertDialog(
             onDismissRequest = { deleting = null },
@@ -245,14 +250,14 @@ private fun FollowGps(checked: Boolean) {
 }
 
 @Composable
-internal fun StationDialog(station: Station?, onDismiss: () -> Unit, blank: Boolean = false, onSave: (Station) -> Unit) {
+internal fun StationDialog(form: StationDraft, adding: Boolean, onDismiss: () -> Unit, onMap: () -> Unit, onSave: (Station) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val number = { v: Double -> "%.6f".format(Locale.ROOT, v) }
-    var name by remember { mutableStateOf(station?.name.orEmpty()) }
-    var lat by remember { mutableStateOf(station?.takeIf { !blank }?.let { number(it.lat) }.orEmpty()) }
-    var lon by remember { mutableStateOf(station?.takeIf { !blank }?.let { number(it.lon) }.orEmpty()) }
-    var alt by remember { mutableStateOf(station?.let { "%.0f".format(Locale.ROOT, it.altM) } ?: "0") }
+    val number = StationDraft::degrees
+    var name by remember { mutableStateOf(form.name) }
+    var lat by remember { mutableStateOf(form.lat) }
+    var lon by remember { mutableStateOf(form.lon) }
+    var alt by remember { mutableStateOf(form.alt) }
     var locator by remember { mutableStateOf("") }
     var byLocator by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -286,7 +291,7 @@ internal fun StationDialog(station: Station?, onDismiss: () -> Unit, blank: Bool
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (station == null || blank) R.string.station_add else R.string.station_edit)) },
+        title = { Text(stringResource(if (adding) R.string.station_add else R.string.station_edit)) },
         confirmButton = {
             TextButton(
                 { onSave(Station(name.trim(), position!!.first, position.second, altitude!!)) },
@@ -303,6 +308,11 @@ internal fun StationDialog(station: Station?, onDismiss: () -> Unit, blank: Bool
                     }
                     if (busy) CircularProgressIndicator()
                 }
+                OutlinedButton({
+                    val (a, o) = position?.let { number(it.first) to number(it.second) } ?: (lat to lon)
+                    PlaceOnMap.ask(StationDraft(form.index, name, a, o, alt), position)
+                    onMap()
+                }) { Text(stringResource(R.string.station_map)) }
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!byLocator, { byLocator = false }, { Text(stringResource(R.string.station_coordinates)) })

@@ -210,6 +210,35 @@ try {
     picked = (await messages()).filter((m) => m.type === 'pick');
     check(picked.at(-1)?.id === 'iss', `touch 17 px from the ISS picks it: ${JSON.stringify(picked)}`);
 
+    // Choosing a place, in the three projections. The camera is over the starting point, so the centre of the screen is that point.
+    for (const mode of ['3D', '2D', 'COLUMBUS']) {
+        await call('setOptions', { mode });
+        await call('setPlacing', { lat: 28.1, lon: -15.4 });
+        await settle(5);
+        check((await inspect()).placed, `${mode}: the starting place is marked`);
+        await messages();
+        await tap(206, 400);
+        await sleep(400);       // two quick taps would be a double tap
+        await click(206, 340);
+        const got = await messages(), [a, b] = got.filter((m) => m.type === 'place');
+        check(a && Math.abs(a.lat - 28.1) < 0.1 && Math.abs(a.lon + 15.4) < 0.1, `${mode}: a tap gives the coordinates: ${JSON.stringify(a)}`);
+        check(b && b.lat > a.lat + 0.5 && Math.abs(b.lon + 15.4) < 0.1, `${mode}: a click further up is further north: ${JSON.stringify(b)}`);
+        check(!got.some((m) => m.type === 'pick'), `${mode}: no satellite is picked meanwhile`);
+        if (mode === '3D') {
+            await shot('placing');
+            await call('camera', 'home');
+            await settle();
+            await messages();
+            await click(5, 5);
+            check(!(await messages()).some((m) => m.type === 'place'), 'a click on the sky gives no place');
+        }
+        await call('setPlacing', null);
+        await settle();
+        check(!(await inspect()).placed, `${mode}: the mark goes away`);
+    }
+    await call('setOptions', { mode: '3D' });
+    await settle(5);
+
     // Selection, pass arc, options.
     await call('select', 'iss');
     await call('setOptions', { passArc: { fromMs: pass.fromMs, toMs: pass.toMs }, tracks: 2 });

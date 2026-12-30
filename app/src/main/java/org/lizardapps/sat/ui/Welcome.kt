@@ -58,19 +58,20 @@ internal fun welcomed(context: Context, done: Boolean = true) = memory(context).
 
 /** Two questions: where you are and what to follow. */
 @Composable
-internal fun Welcome(onDone: () -> Unit) {
+internal fun Welcome(onMap: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val catalog by Catalog.flow.collectAsStateWithLifecycle()
     var second by rememberSaveable { mutableStateOf(false) }
-    var typing by rememberSaveable { mutableStateOf(false) }
+    // Back from the map without a place, there is nothing to show in the form.
+    var form by remember { mutableStateOf(PlaceOnMap.take(welcome = true)?.takeIf { it.lat.isNotBlank() }) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     val here = stringResource(R.string.welcome_here)
 
     fun place(station: Station) {
         save(0, station)
-        typing = false
+        form = null
         second = true
     }
     fun gps() {
@@ -106,7 +107,11 @@ internal fun Welcome(onDone: () -> Unit) {
                 }
                 if (busy) CircularProgressIndicator()
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-                OutlinedButton({ typing = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_type)) }
+                OutlinedButton({
+                    PlaceOnMap.ask(StationDraft(StationDraft.WELCOME, here), null)
+                    onMap()
+                }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.station_map)) }
+                OutlinedButton({ form = StationDraft(StationDraft.WELCOME, here) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_type)) }
             } else {
                 for ((id, text) in groups) {
                     val source = catalog.sources.find { it.id == id } ?: continue
@@ -123,5 +128,5 @@ internal fun Welcome(onDone: () -> Unit) {
             TextButton(::finish) { Text(stringResource(R.string.welcome_skip)) }
         }
     }
-    if (typing) StationDialog(Station(here, 0.0, 0.0, 0.0), { typing = false }, blank = true) { place(it) }
+    form?.let { StationDialog(it, adding = true, onDismiss = { form = null }, onMap = onMap) { s -> place(s) } }
 }

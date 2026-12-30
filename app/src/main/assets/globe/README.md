@@ -19,6 +19,7 @@ Serve the `assets` folder over http(s) and open `globe/index.html`. Calls made b
 | · `passArc` | `{fromMs, toMs}` or `null`: that stretch of the orbit and track of the selected satellite, highlighted. |
 | `camera(kind)` | `free`, `home`, `station` (from above), `follow` (selected), `sky` (from the station, 3D; dragging leaves it). |
 | `flyTo(id)` | Flies over the satellite. |
+| `setPlacing({lat, lon} \| {} \| null)` | Choosing a place of the ground: a tap marks it and sends `place` instead of picking a satellite. With coordinates, that place starts marked. Meanwhile there is no night. `null` ends. |
 | `setVisible(bool)` | `false` stops rendering. |
 | `stats()` | `{fps, satellites, webgl, tilesError}` |
 | `inspect(id)` | For tests: clock, selection, camera and where that satellite is (Earth fixed metres and screen pixels). |
@@ -29,6 +30,7 @@ Messages to the host, `window.host.postMessage(json)` when `window.host` exists:
 |---|---|---|
 | `ready` | | The globe is on screen. |
 | `pick` | `id` or `null` | Tap on a satellite (nearest within 24 px) or on nothing. The page has already selected it. |
+| `place` | `lat`, `lon` | Tap on the ground while a place is being chosen. |
 | `camera` | `kind` | The page left the asked camera: a drag in `sky`, zooming far out of `follow`, nothing to follow. |
 | `error` | `message` | |
 

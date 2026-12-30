@@ -43,6 +43,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -118,6 +119,7 @@ class GlobeController {
         when (field("type")?.contentOrNull) {
             "ready" -> page = ++loads
             "pick" -> Selection.set(field("id")?.intOrNull)
+            "place" -> PlaceOnMap.tapped(field("lat")?.doubleOrNull ?: return, field("lon")?.doubleOrNull ?: return)
             "camera" -> camera = field("kind")?.contentOrNull ?: "free"
             "error" -> fail(GlobeProblem.PAGE, field("message")?.contentOrNull.orEmpty())
         }
@@ -223,6 +225,11 @@ fun GlobeWeb(controller: GlobeController, visible: Boolean, options: GlobeOption
             if (arc == null) put("passArc", null as String?) else putJsonObject("passArc") { put("fromMs", arc.first); put("toMs", arc.last) }
         }
         controller.js("globe.setOptions($json)")
+    }
+    val asking by PlaceOnMap.asking.collectAsStateWithLifecycle()
+    LaunchedEffect(page, asking != null) {
+        val place = asking?.place
+        controller.js("globe.setPlacing(${if (asking == null) "null" else if (place == null) "{}" else "{lat:${place.first},lon:${place.second}}"})")
     }
     LaunchedEffect(page, selected) { controller.js("window.__selected=$selected;globe.select($selected)") }
     LaunchedEffect(page) {
