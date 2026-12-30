@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Android-sat</string>
+    <string name="app_name" translatable="false">Lizard Sat</string>
     <string name="tab_globe">Globe</string>
     <string name="tab_passes">Passes</string>
     <string name="tab_sky">Sky</string>

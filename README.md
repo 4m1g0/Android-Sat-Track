@@ -1,4 +1,4 @@
-# Android-sat
+# Lizard Sat
 
 Satellite tracker for Android with a 3D globe, in the spirit of Gpredict, for people who listen to and operate satellites. Kotlin and Compose; the globe is CesiumJS in a WebView. English and
 Spanish. Sister of web-sat, the version for the computer.

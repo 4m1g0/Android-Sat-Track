@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "org.androidsat.app"
+    namespace = "org.lizardapps.sat"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     buildToolsVersion = "37.0.0"
     defaultConfig {
-        applicationId = "org.androidsat.app"
+        applicationId = "org.lizardapps.sat"
         minSdk = 29
         targetSdk = 36
         versionCode = 2
