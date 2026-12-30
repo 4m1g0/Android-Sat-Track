@@ -8,3 +8,7 @@ __pycache__/
 node_modules/
 # fetched by tools/fetch_globe.sh
 app/src/main/assets/globe/lib/
+*.aab
+*.p12
+*.jks
+*.keystore

@@ -32,7 +32,7 @@ Needs JDK 21 and the Android SDK with `platforms;android-37.2` and `build-tools;
 ```bash
 tools/fetch_globe.sh                      # once: CesiumJS and satellite.js, with their checksums
 export JAVA_HOME=~/Android/jdk            # local.properties: sdk.dir=<path of the SDK>
-./gradlew :app:assembleRelease            # app/build/outputs/apk/release/app-release.apk, signed with the debug key
+./gradlew :app:assembleRelease            # app/build/outputs/apk/release/app-release.apk, signed with the key of the public versions, or with the debug key if there is none
 ./gradlew :core:test :app:testDebugUnitTest
 node tools/test_globe/test.mjs            # the globe in Chrome; see its header
 ```
