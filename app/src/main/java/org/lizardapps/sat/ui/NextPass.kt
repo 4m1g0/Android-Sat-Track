@@ -142,6 +142,7 @@ internal fun NextPassCard(nav: Nav, pass: Pass, nowMs: Long) {
                 }) { Text(stringResource(R.string.next_alarm)) }
                 else OutlinedButton({ nav.settings() }) { Text(stringResource(R.string.next_alarm_change)) }
                 OutlinedButton({ Selection.set(pass.noradId); SkyRequest.point = true; nav.sky() }) { Text(stringResource(R.string.next_point)) }
+                OutlinedButton({ nav.showInGlobe(pass.noradId, pass) }) { Text(stringResource(R.string.catalog_show_globe)) }
                 TextButton({ nav.pass(pass) }) { Text(stringResource(R.string.next_more)) }
             }
         }

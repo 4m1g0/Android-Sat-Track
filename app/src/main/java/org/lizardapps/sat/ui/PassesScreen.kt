@@ -80,6 +80,7 @@ import org.lizardapps.sat.data.Catalog
 import org.lizardapps.sat.data.PassStore
 import org.lizardapps.sat.data.Prefs
 import org.lizardapps.sat.data.Radios
+import org.lizardapps.sat.data.Selection
 import org.lizardapps.sat.core.Astro
 import org.lizardapps.sat.core.Export
 import org.lizardapps.sat.core.Pass
@@ -110,21 +111,25 @@ fun PassesScreen(nav: Nav) {
     var onlyVisible by rememberSaveable { mutableStateOf(false) }
     var onlyFavourites by rememberSaveable { mutableStateOf(false) }
     var onlyDownlink by rememberSaveable { mutableStateOf(false) }
+    var onlySelected by rememberSaveable { mutableStateOf(false) }
+    val selected by Selection.flow.collectAsStateWithLifecycle()
     var filtering by remember { mutableStateOf(false) }
     LaunchedEffect(from) { PassStore.window(from) }
     val axis = rememberTimeAxis(from)
 
-    val passes = remember(store.passes, onlyVisible, onlyFavourites, onlyDownlink, prefs.favourites, prefs.minMaxEl, radios) {
+    val passes = remember(store.passes, onlyVisible, onlyFavourites, onlyDownlink, prefs.favourites, prefs.minMaxEl, radios, onlySelected, selected) {
         store.passes.filter { p ->
             p.maxEl >= prefs.minMaxEl && (!onlyVisible || p.visible) && (!onlyFavourites || p.noradId in prefs.favourites) &&
-                (!onlyDownlink || radios[p.noradId].orEmpty().any { it.alive && it.downlinkLow != null })
+                (!onlyDownlink || radios[p.noradId].orEmpty().any { it.alive && it.downlinkLow != null }) &&
+                (!onlySelected || p.noradId == selected)
         }.distinctBy { it.key }
     }
-    val filtered = onlyVisible || onlyFavourites || onlyDownlink
+    val filtered = onlyVisible || onlyFavourites || onlyDownlink || onlySelected
     fun clearFilters() {
         onlyVisible = false
         onlyFavourites = false
         onlyDownlink = false
+        onlySelected = false
         Prefs.update { it.copy(minMaxEl = 0.0) }
     }
 
@@ -162,6 +167,7 @@ fun PassesScreen(nav: Nav) {
     if (filtering) FilterSheet(
         onlyVisible, onlyFavourites, onlyDownlink,
         { onlyVisible = it }, { onlyFavourites = it }, { onlyDownlink = it }, ::clearFilters,
+        onlySelected, if (selected != null || onlySelected) { it -> onlySelected = it } else null,
     ) { filtering = false }
 }
 
@@ -321,7 +327,7 @@ private fun ShareMenu(passes: List<Pass>, station: Station) {
 private fun FilterSheet(
     onlyVisible: Boolean, onlyFavourites: Boolean, onlyDownlink: Boolean,
     setVisible: (Boolean) -> Unit, setFavourites: (Boolean) -> Unit, setDownlink: (Boolean) -> Unit,
-    clear: () -> Unit, onClose: () -> Unit,
+    clear: () -> Unit, onlySelected: Boolean, setSelected: ((Boolean) -> Unit)?, onClose: () -> Unit,
 ) = ModalBottomSheet(onClose) {
     val prefs by Prefs.flow.collectAsStateWithLifecycle()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding()) {
@@ -330,6 +336,7 @@ private fun FilterSheet(
         Toggle(R.string.passes_only_visible, onlyVisible, setVisible)
         Toggle(R.string.passes_only_favourites, onlyFavourites, setFavourites)
         Toggle(R.string.passes_only_downlink, onlyDownlink, setDownlink)
+        if (setSelected != null) Toggle(R.string.passes_only_selected, onlySelected, setSelected)
         Text(stringResource(R.string.passes_hours), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (hours in windowHours) FilterChip(prefs.passHours == hours, { Prefs.update { it.copy(passHours = hours) } },

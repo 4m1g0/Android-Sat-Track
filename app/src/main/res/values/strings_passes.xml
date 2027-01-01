@@ -32,6 +32,7 @@
     <string name="passes_only_visible">Only visible to the naked eye</string>
     <string name="passes_only_favourites">Only favourites</string>
     <string name="passes_only_downlink">Only with known downlink</string>
+    <string name="passes_only_selected">Only the selected satellite</string>
     <string name="passes_hours">Length of the window</string>
     <string name="passes_hours_value">%1$d h</string>
     <string name="passes_chart_elevation">%1$s · elevation %2$.1f° · azimuth %3$.0f° %4$s</string>

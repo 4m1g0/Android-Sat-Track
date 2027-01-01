@@ -1,7 +1,7 @@
 # Lizard Sat
 
 Satellite tracker for Android with a 3D globe, in the spirit of Gpredict, for people who listen to and operate satellites. Kotlin and Compose; the globe is CesiumJS in a WebView. English and
-Spanish. Sister of web-sat, the version for the computer.
+Spanish. Sister of [Lizard Sat](https://github.com/4m1g0/Lizard-Sat), the version for the computer.
 
 ![A pass of the ISS over Madrid: on the globe, and its page with the polar plot](docs/img/iss-pass.png)
 
@@ -37,6 +37,6 @@ export JAVA_HOME=~/Android/jdk            # local.properties: sdk.dir=<path of t
 node tools/test_globe/test.mjs            # the globe in Chrome; see its header
 ```
 
-`core/` is plain Kotlin without Android (orbits, parsers, passes, Hamlib). `app/src/main/assets/globe/` is the page of the globe, shared with web-sat; its API is in the README there.
+`core/` is plain Kotlin without Android (orbits, parsers, passes, Hamlib). `app/src/main/assets/globe/` is the page of the globe, shared with the web version of Lizard Sat; its API is in the README there.
 
 GPL-3.0-or-later. CesiumJS (Apache-2.0), satellite.js (MIT), SGP4 after Vallado and Brandon Rhodes (MIT). Data: CelesTrak, SatNOGS DB (CC BY-SA 4.0), names of the satellites of TinyGS.

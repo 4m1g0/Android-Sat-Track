@@ -58,7 +58,7 @@ import java.time.ZoneOffset
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val speeds = listOf(-1000, -100, -10, 1, 10, 60, 100, 1000)
+private val speeds = listOf(-1000, -100, -10, 1, 2, 5, 10, 30, 60, 100, 120, 300, 600, 1000)
 private const val HOUR_MS = 3_600_000L
 private const val SLIDER_HOURS = 12f
 
@@ -90,7 +90,10 @@ fun TimeControls(modifier: Modifier = Modifier) {
                     Text(dayTime(now), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                     val zoneName = if (prefs.utc) "UTC" else stringResource(R.string.globe_local_time)
                     val speed = if (clock.live) "" else if (rate == 0.0) " · " + stringResource(R.string.globe_paused) else " · %.0f×".format(rate)
-                    Text(zoneName + speed, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // How far from the real time the simulation is.
+                    val away = now - System.currentTimeMillis()
+                    val offset = if (clock.live || abs(away) < 1000) "" else " · " + (if (away > 0) "+" else "−") + duration(away)
+                    Text(zoneName + speed + offset, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton({
                     if (rate != 0.0) {
@@ -125,6 +128,8 @@ fun TimeControls(modifier: Modifier = Modifier) {
                 if (orbitMs != null) Step(stringResource(R.string.globe_minus_orbit), -orbitMs)
                 Step("−10 min", -600_000)
                 Step("−1 min", -60_000)
+                Step("−10 s", -10_000)
+                Step("+10 s", 10_000)
                 Step("+1 min", 60_000)
                 Step("+10 min", 600_000)
                 if (orbitMs != null) Step(stringResource(R.string.globe_plus_orbit), orbitMs)

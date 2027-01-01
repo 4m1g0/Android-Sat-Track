@@ -79,6 +79,7 @@
     <string name="catalog_range_rate">Velocidad radial</string>
     <string name="catalog_height">Altura</string>
     <string name="catalog_speed">Velocidad</string>
+    <string name="catalog_footprint">Diámetro de cobertura</string>
     <string name="catalog_subpoint">Punto subsatélite</string>
     <string name="catalog_light">Iluminación</string>
     <string name="catalog_sunlit">Iluminado</string>

@@ -79,6 +79,7 @@
     <string name="catalog_range_rate">Range rate</string>
     <string name="catalog_height">Height</string>
     <string name="catalog_speed">Speed</string>
+    <string name="catalog_footprint">Footprint diameter</string>
     <string name="catalog_subpoint">Subpoint</string>
     <string name="catalog_light">Illumination</string>
     <string name="catalog_sunlit">Sunlit</string>

@@ -32,6 +32,7 @@
     <string name="passes_only_visible">Solo visibles a simple vista</string>
     <string name="passes_only_favourites">Solo favoritos</string>
     <string name="passes_only_downlink">Solo con bajada conocida</string>
+    <string name="passes_only_selected">Solo el satélite seleccionado</string>
     <string name="passes_hours">Duración de la ventana</string>
     <string name="passes_hours_value">%1$d h</string>
     <string name="passes_chart_elevation">%1$s · elevación %2$.1f° · azimut %3$.0f° %4$s</string>

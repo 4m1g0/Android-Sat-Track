@@ -199,6 +199,7 @@ fun SatelliteScreen(nav: Nav, noradId: Int) {
                     Value(R.string.catalog_range_rate, "%+.3f km/s".format(now.look.rangeRate))
                     Value(R.string.catalog_height, "%.0f km".format(now.ground.altKm))
                     Value(R.string.catalog_speed, "%.3f km/s".format(now.speed))
+                    Value(R.string.catalog_footprint, "%.0f km".format(2 * Astro.footprintRadiusKm(now.ground.altKm)))
                     Value(
                         R.string.catalog_subpoint,
                         "%.2f°, %.2f° %s".format(now.ground.lat, now.ground.lon, Astro.toLocator(now.ground.lat, now.ground.lon)),
